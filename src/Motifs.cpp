@@ -14,7 +14,7 @@ void Motifs::inserer(Grille& grille, TypeMotif type, int ligne, int colonne) {
     for (const auto& p : forme(type)) {
         int l = ligne + p.first;
         int c = colonne + p.second;
-        bool dedans = l < grille.getLignes() && c < grille.getColonnes();
+        bool dedans = l >= 0 && l < grille.getLignes() && c >= 0 && c < grille.getColonnes();
         if (dedans && !grille.getCellule(l, c).estObstacle()) {
             grille.setCellule(l, c, std::make_unique<EtatVivant>());
         }
