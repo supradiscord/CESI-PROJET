@@ -3,21 +3,14 @@
 
 #include <memory>
 
-// Classe abstraite : represente l'etat d'une cellule.
-// Le polymorphisme permet de traiter EtatVivant, EtatMort, etc.
-// de maniere uniforme a travers un pointeur EtatCellule*.
+// Etat d'une cellule (classe abstraite).
 class EtatCellule {
 public:
     virtual ~EtatCellule() = default;
-
-    // La cellule est-elle vivante dans cet etat ? (defini dans les classes filles)
     virtual bool estVivante() const = 0;
-
-    // Duplique l'etat : indispensable car on manipule des pointeurs polymorphes.
+    // Copie de l'etat sans connaitre son type exact.
     virtual std::unique_ptr<EtatCellule> cloner() const = 0;
-
-    // Un etat normal peut changer d'une generation a l'autre.
-    // Les cellules obstacles (bonus) redefiniront ceci a false.
+    // Faux pour un obstacle : son etat ne change jamais.
     virtual bool estModifiable() const;
 };
 
