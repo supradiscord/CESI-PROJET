@@ -1,11 +1,11 @@
 #include "AffichageGraphique.h"
+#include "Jeu.h"
 #include <string>
 
 AffichageGraphique::AffichageGraphique(int lignes, int colonnes, int tailleCellule)
     : fenetre(sf::VideoMode(colonnes * tailleCellule, lignes * tailleCellule),
               "Jeu de la vie"),
-      tailleCellule(tailleCellule), delaiMs(100),
-      motifDemande(0), motifLigne(0), motifColonne(0) {}
+      tailleCellule(tailleCellule), delaiMs(100) {}
 
 void AffichageGraphique::dessinerCellule(int ligne, int colonne, sf::Color couleur) {
     sf::RectangleShape cellule(sf::Vector2f(tailleCellule - 1.0f, tailleCellule - 1.0f));
@@ -27,52 +27,40 @@ void AffichageGraphique::afficher(const Grille& grille, int iteration) {
     for (int l = 0; l < grille.getLignes(); ++l) {
         for (int c = 0; c < grille.getColonnes(); ++c) {
             const Cellule& cel = grille.getCellule(l, c);
-            if (cel.estObstacle() || cel.estVivante()) {
-                dessinerCellule(l, c, couleurCellule(cel));
-            }
+            if (cel.estObstacle() || cel.estVivante()) { dessinerCellule(l, c, couleurCellule(cel)); }
         }
     }
     fenetre.display();
 }
 
-bool AffichageGraphique::estOuverte() const {
-    return fenetre.isOpen();
-}
+bool AffichageGraphique::estActif() const { return fenetre.isOpen(); }
 
-void AffichageGraphique::gererEvenements() {
+void AffichageGraphique::gererEvenements(Jeu& jeu) {
     sf::Event evenement;
     while (fenetre.pollEvent(evenement)) {
-        if (evenement.type == sf::Event::Closed) {
-            fenetre.close();
-        } else if (evenement.type == sf::Event::KeyPressed) {
-            gererTouche(evenement.key.code);
-        }
+        if (evenement.type == sf::Event::Closed) { fenetre.close(); }
+        else if (evenement.type == sf::Event::KeyPressed) { gererTouche(evenement.key.code, jeu); }
     }
 }
 
-int AffichageGraphique::getDelaiMs() const {
-    return delaiMs;
+void AffichageGraphique::gererTouche(sf::Keyboard::Key touche, Jeu& jeu) {
+    bool plusVite = touche == sf::Keyboard::Add || touche == sf::Keyboard::Up;
+    bool moinsVite = touche == sf::Keyboard::Subtract || touche == sf::Keyboard::Down;
+    if (plusVite && delaiMs > 20) { delaiMs -= 20; }
+    else if (moinsVite) { delaiMs += 20; }
+    else if (touche == sf::Keyboard::Num1) { poserMotif(jeu, TypeMotif::Planeur); }
+    else if (touche == sf::Keyboard::Num2) { poserMotif(jeu, TypeMotif::Clignotant); }
+    else if (touche == sf::Keyboard::Num3) { poserMotif(jeu, TypeMotif::Bloc); }
 }
 
-void AffichageGraphique::gererTouche(int code) {
-    if (code == sf::Keyboard::Add && delaiMs > 20) { delaiMs -= 20; }
-    else if (code == sf::Keyboard::Subtract) { delaiMs += 20; }
-    else if (code == sf::Keyboard::Num1) { demanderMotif(1); }
-    else if (code == sf::Keyboard::Num2) { demanderMotif(2); }
-    else if (code == sf::Keyboard::Num3) { demanderMotif(3); }
+void AffichageGraphique::poserMotif(Jeu& jeu, TypeMotif type) {
+    sf::Vector2i souris = sf::Mouse::getPosition(fenetre);
+    jeu.insererMotif(type, souris.y / tailleCellule, souris.x / tailleCellule);
+    afficher(jeu.getGrille(), jeu.getIteration());
 }
 
-void AffichageGraphique::demanderMotif(int type) {
-    sf::Vector2i pos = sf::Mouse::getPosition(fenetre);
-    motifLigne = pos.y / tailleCellule;
-    motifColonne = pos.x / tailleCellule;
-    motifDemande = type;
-}
+void AffichageGraphique::attendre() { sf::sleep(sf::milliseconds(delaiMs)); }
 
-int AffichageGraphique::recupererMotif(int& ligne, int& colonne) {
-    ligne = motifLigne;
-    colonne = motifColonne;
-    int m = motifDemande;
-    motifDemande = 0;
-    return m;
+void AffichageGraphique::signalerFin(int iteration) {
+    fenetre.setTitle("Jeu de la vie - termine a l'iteration " + std::to_string(iteration));
 }
