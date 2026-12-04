@@ -1,13 +1,20 @@
 #ifndef MOTIFS_H
 #define MOTIFS_H
 
+#include <utility>
+#include <vector>
 #include "Grille.h"
 
-// Insere des motifs predefinis dans la grille (bonus clavier) :
-// 1 = planeur, 2 = clignotant, 3 = bloc.
+enum class TypeMotif { Planeur, Clignotant, Bloc };
+
+// Constructions pre-programmees que l'on pose pendant la simulation (bonus).
+// Classe utilitaire sans etat, d'ou des methodes statiques.
 class Motifs {
 public:
-    static void inserer(Grille& grille, int type, int ligne, int colonne);
+    static void inserer(Grille& grille, TypeMotif type, int ligne, int colonne);
+
+private:
+    static const std::vector<std::pair<int, int>>& forme(TypeMotif type);
 };
 
 #endif
