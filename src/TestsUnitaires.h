@@ -2,12 +2,12 @@
 #define TESTS_UNITAIRES_H
 
 #include <string>
-#include <vector>
 #include <utility>
+#include <vector>
 #include "Grille.h"
 
-// Verifie automatiquement que la grille evolue comme attendu
-// apres une generation, sur des motifs connus du jeu de la vie.
+// Tests du moteur : on part d'une grille, on fait N iterations,
+// et on compare le resultat a la grille attendue.
 class TestsUnitaires {
 public:
     TestsUnitaires();
@@ -15,10 +15,21 @@ public:
 
 private:
     using Positions = std::vector<std::pair<int, int>>;
-    Grille construire(int lignes, int colonnes, const Positions& vivantes);
-    void verifier(const std::string& nom, bool condition);
-    void testBlinker();
+
+    static Grille construire(int lignes, int colonnes, const Positions& vivantes,
+                             bool torique = false, const Positions& obstacles = {});
+    void verifier(const std::string& nom, Grille initiale, const Grille& attendue, int nbIterations);
+    void enregistrer(const std::string& nom, bool reussi);
+
+    void testClignotant();
+    void testClignotantPeriode();
     void testBloc();
+    void testPlaneur();
+    void testCelluleIsolee();
+    void testGrilleVide();
+    void testPlaneurTorique();
+    void testObstacle();
+    void testFichierAbsent();
 
     int reussis;
     int total;
