@@ -21,3 +21,11 @@ const Grille& Jeu::getGrille() const {
 int Jeu::getIteration() const {
     return iteration;
 }
+
+void Jeu::insererMotif(TypeMotif type, int ligne, int colonne) {
+    bool dedans = ligne >= 0 && ligne < grille.getLignes()
+               && colonne >= 0 && colonne < grille.getColonnes();
+    if (!dedans) { return; }
+    Motifs::inserer(grille, type, ligne, colonne);
+    stable = false;
+}
