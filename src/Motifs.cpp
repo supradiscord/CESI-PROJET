@@ -1,18 +1,22 @@
 #include "Motifs.h"
 #include "EtatVivant.h"
-#include <vector>
-#include <utility>
 
-void Motifs::inserer(Grille& grille, int type, int ligne, int colonne) {
+const std::vector<std::pair<int, int>>& Motifs::forme(TypeMotif type) {
     static const std::vector<std::vector<std::pair<int, int>>> formes = {
-        {{0, 1}, {1, 2}, {2, 0}, {2, 1}, {2, 2}}, // 1 : planeur
-        {{0, 0}, {0, 1}, {0, 2}},                 // 2 : clignotant
-        {{0, 0}, {0, 1}, {1, 0}, {1, 1}}          // 3 : bloc
-    };
-    if (type < 1 || type > 3) { return; }
-    for (const auto& p : formes[type - 1]) {
-        int l = (ligne + p.first) % grille.getLignes();
-        int c = (colonne + p.second) % grille.getColonnes();
-        grille.setCellule(l, c, std::make_unique<EtatVivant>());
+        {{0, 1}, {1, 2}, {2, 0}, {2, 1}, {2, 2}},  // planeur
+        {{0, 0}, {0, 1}, {0, 2}},                  // clignotant
+        {{0, 0}, {0, 1}, {1, 0}, {1, 1}}};         // bloc
+    return formes[static_cast<int>(type)];
+}
+
+// Les cases qui sortent de la grille sont ignorees, et un obstacle n'est jamais ecrase.
+void Motifs::inserer(Grille& grille, TypeMotif type, int ligne, int colonne) {
+    for (const auto& p : forme(type)) {
+        int l = ligne + p.first;
+        int c = colonne + p.second;
+        bool dedans = l < grille.getLignes() && c < grille.getColonnes();
+        if (dedans && !grille.getCellule(l, c).estObstacle()) {
+            grille.setCellule(l, c, std::make_unique<EtatVivant>());
+        }
     }
 }
