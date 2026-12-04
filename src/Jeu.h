@@ -15,6 +15,8 @@ public:
     void iterer();
     bool estTermine() const;
     const Grille& getGrille() const;
+    Grille& getGrilleModifiable() { return grille; }
+    void reactiver() { stable = false; }
     int getIteration() const;
 
 private:
