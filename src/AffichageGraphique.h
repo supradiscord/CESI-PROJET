@@ -3,33 +3,28 @@
 
 #include <SFML/Graphics.hpp>
 #include "Affichage.h"
+#include "Motifs.h"
 
-// Affiche la grille dans une fenetre SFML. Vitesse reglable (+ / -).
-// Vivante = blanc, obstacle vivant = gris clair, obstacle mort = gris fonce.
-// Touches 1/2/3 : pose un motif a l'emplacement du curseur de la souris.
+// Fenetre SFML. Vitesse : + et - (pave numerique) ou fleches haut et bas.
+// Touches 1, 2 et 3 : pose un motif sous le curseur de la souris.
 class AffichageGraphique : public Affichage {
 public:
     AffichageGraphique(int lignes, int colonnes, int tailleCellule);
-
     void afficher(const Grille& grille, int iteration) override;
-    bool estOuverte() const;
-    void gererEvenements();
-    int getDelaiMs() const;
-    // Renvoie le motif demande (1,2,3) et la case visee, puis se remet a 0.
-    int recupererMotif(int& ligne, int& colonne);
+    bool estActif() const override;
+    void gererEvenements(Jeu& jeu) override;
+    void attendre() override;
+    void signalerFin(int iteration) override;
 
 private:
     void dessinerCellule(int ligne, int colonne, sf::Color couleur);
     sf::Color couleurCellule(const Cellule& cellule) const;
-    void gererTouche(int code);
-    void demanderMotif(int type);
+    void gererTouche(sf::Keyboard::Key touche, Jeu& jeu);
+    void poserMotif(Jeu& jeu, TypeMotif type);
 
     sf::RenderWindow fenetre;
     int tailleCellule;
     int delaiMs;
-    int motifDemande;
-    int motifLigne;
-    int motifColonne;
 };
 
 #endif
