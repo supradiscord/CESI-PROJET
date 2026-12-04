@@ -1,5 +1,6 @@
 #include "GestionFichier.h"
 #include "EtatVivant.h"
+#include "EtatObstacle.h"
 #include <stdexcept>
 #include <sys/stat.h>
 
@@ -15,12 +16,12 @@ std::pair<int, int> GestionFichier::lireDimensions(std::ifstream& flux) {
 void GestionFichier::lireLigne(std::ifstream& flux, Grille& grille, int ligne) {
     for (int c = 0; c < grille.getColonnes(); ++c) {
         int valeur = 0;
-        if (!(flux >> valeur) || (valeur != 0 && valeur != 1)) {
-            throw std::runtime_error("Valeur invalide (attendu 0 ou 1)");
+        if (!(flux >> valeur) || valeur < 0 || valeur > 3) {
+            throw std::runtime_error("Valeur invalide (attendu 0, 1, 2 ou 3)");
         }
-        if (valeur == 1) {
-            grille.setCellule(ligne, c, std::make_unique<EtatVivant>());
-        }
+        if (valeur == 1) { grille.setCellule(ligne, c, std::make_unique<EtatVivant>()); }
+        else if (valeur == 2) { grille.setCellule(ligne, c, std::make_unique<EtatObstacle>(false)); }
+        else if (valeur == 3) { grille.setCellule(ligne, c, std::make_unique<EtatObstacle>(true)); }
     }
 }
 
@@ -40,7 +41,11 @@ void GestionFichier::sauvegarder(const Grille& grille, const std::string& chemin
     flux << grille.getLignes() << " " << grille.getColonnes() << "\n";
     for (int l = 0; l < grille.getLignes(); ++l) {
         for (int c = 0; c < grille.getColonnes(); ++c) {
-            flux << (grille.getCellule(l, c).estVivante() ? 1 : 0) << " ";
+            const Cellule& cel = grille.getCellule(l, c);
+            int valeur;
+            if (cel.estObstacle()) { valeur = cel.estVivante() ? 3 : 2; }
+            else { valeur = cel.estVivante() ? 1 : 0; }
+            flux << valeur << " ";
         }
         flux << "\n";
     }
