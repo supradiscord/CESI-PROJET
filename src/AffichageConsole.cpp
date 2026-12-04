@@ -1,18 +1,19 @@
 #include "AffichageConsole.h"
+#include "GestionFichier.h"
 #include <iostream>
 
-char AffichageConsole::symbolePour(const Cellule& cellule) const {
-    if (cellule.estObstacle()) { return cellule.estVivante() ? 'X' : '+'; }
-    return cellule.estVivante() ? '#' : '.';
-}
+AffichageConsole::AffichageConsole(const std::string& dossier)
+    : dossier(dossier), actif(true) {}
 
 void AffichageConsole::afficher(const Grille& grille, int iteration) {
-    std::cout << "Iteration " << iteration << "\n";
-    for (int l = 0; l < grille.getLignes(); ++l) {
-        for (int c = 0; c < grille.getColonnes(); ++c) {
-            std::cout << symbolePour(grille.getCellule(l, c));
-        }
-        std::cout << "\n";
-    }
-    std::cout << std::endl;
+    std::string chemin = dossier + "/iteration_" + std::to_string(iteration) + ".txt";
+    GestionFichier::sauvegarder(grille, chemin);
+}
+
+bool AffichageConsole::estActif() const { return actif; }
+
+void AffichageConsole::signalerFin(int iteration) {
+    std::cout << "Termine en " << iteration << " iterations. Resultats dans "
+              << dossier << "/\n";
+    actif = false;
 }
